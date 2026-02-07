@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dream11 Clone - Fantasy Sports Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --dark-color: #1a252f;
+            --light-color: #ecf0f1;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--secondary-color) !important;
+            font-size: 1.8rem;
+        }
+        
+        .nav-link {
+            font-weight: 500;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 100px 0;
+            margin-bottom: 40px;
+        }
+        
+        .card {
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border: none;
+            transition: transform 0.3s ease;
+            margin-bottom: 20px;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .btn-primary {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+            border-color: var(--success-color);
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-color);
+            border-color: var(--warning-color);
+        }
+        
+        .wallet-balance {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .match-card {
+            background: white;
+            border-left: 5px solid var(--secondary-color);
+        }
+        
+        .player-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            cursor: pointer;
+        }
+        
+        .player-card.selected {
+            border-color: var(--secondary-color);
+            background-color: rgba(52, 152, 219, 0.1);
+        }
+        
+        .dashboard-card {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .dashboard-card i {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--secondary-color);
+        }
+        
+        .tab-content {
+            padding: 20px 0;
+        }
+        
+        .kyc-status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        
+        .kyc-pending {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .kyc-verified {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .admin-panel {
+            background-color: var(--dark-color);
+            color: white;
+            min-height: 100vh;
+        }
+        
+        .admin-sidebar {
+            padding-top: 20px;
+        }
+        
+        .admin-content {
+            background-color: white;
+            color: var(--dark-color);
+            min-height: 100vh;
+            padding: 30px;
+        }
+        
+        .transaction-table tr {
+            cursor: pointer;
+        }
+        
+        .modal-content {
+            border-radius: 12px;
+        }
+        
+        footer {
+            background-color: var(--dark-color);
+            color: white;
+            padding: 40px 0;
+            margin-top: 60px;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .hero-section {
+                padding: 60px 0;
+            }
+            
+            .display-4 {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#"><i class="fas fa-trophy"></i> Dream11 Clone</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#"><i class="fas fa-home"></i> Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#matches"><i class="fas fa-baseball-ball"></i> Matches</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#my-teams"><i class="fas fa-users"></i> My Teams</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#wallet"><i class="fas fa-wallet"></i> Wallet</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#transactions"><i class="fas fa-exchange-alt"></i> Transactions</a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center">
+                    <div class="me-3 text-light">
+                        <i class="fas fa-coins"></i> Balance: <span id="userBalance">₹500</span>
+                    </div>
+                    <div class="dropdown">
+                        <button class="btn btn-outline-light dropdown-toggle" type="button" id="userDropdown" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle"></i> John Doe
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#profile"><i class="fas fa-user"></i> Profile</a></li>
+                            <li><a class="dropdown-item" href="#kyc"><i class="fas fa-id-card"></i> KYC</a></li>
+                            <li><a class="dropdown-item" href="#account"><i class="fas fa-cog"></i> Account Settings</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#admin" id="adminLink"><i class="fas fa-lock"></i> Admin Panel</a></li>
+                            <li><a class="dropdown-item" href="#logout"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mt-4" id="mainContent">
+        <!-- Dashboard Overview -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card dashboard-card">
+                    <i class="fas fa-wallet"></i>
+                    <h4>Wallet Balance</h4>
+                    <h3 class="text-success" id="dashboardBalance">₹500</h3>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card dashboard-card">
+                    <i class="fas fa-trophy"></i>
+                    <h4>Contests Joined</h4>
+                    <h3 class="text-warning">12</h3>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card dashboard-card">
+                    <i class="fas fa-rupee-sign"></i>
+                    <h4>Total Winnings</h4>
+                    <h3 class="text-primary">₹2,450</h3>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card dashboard-card">
+                    <i class="fas fa-id-card"></i>
+                    <h4>KYC Status</h4>
+                    <div><span class="kyc-status kyc-verified">Verified</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Matches Section -->
+        <div class="row mb-5" id="matches">
+            <div class="col-12">
+                <h2 class="mb-4">Upcoming Matches</h2>
+                <div class="row">
+                    <!-- Match cards will be dynamically loaded here -->
+                    <div class="col-md-4">
+                        <div class="card match-card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <span class="badge bg-primary">CRICKET</span>
+                                    <small class="text-muted">Starts in 2h 30m</small>
+                                </div>
+                                <h5 class="card-title">IND vs AUS</h5>
+                                <p class="card-text">1st T20 • Feroz Shah Kotla, Delhi</p>
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h6>Prize Pool</h6>
+                                        <p class="h5 text-success">₹50,000</p>
+                                    </div>
+                                    <div>
+                                        <h6>Entry</h6>
+                                        <p class="h5">₹39</p>
+                                    </div>
+                                </div>
+                                <button class="btn btn-primary w-100 mt-2" onclick="showTeamCreationModal()">Create Team</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card match-card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <span class="badge bg-success">FOOTBALL</span>
+                                    <small class="text-muted">Starts in 5h 15m</small>
+                                </div>
+                                <h5 class="card-title">MCI vs MUN</h5>
+                                <p class="card-text">Premier League • Etihad Stadium</p>
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h6>Prize Pool</h6>
+                                        <p class="h5 text-success">₹25,000</p>
+                                    </div>
+                                    <div>
+                                        <h6>Entry</h6>
+                                        <p class="h5">₹25</p>
+                                    </div>
+                                </div>
+                                <button class="btn btn-primary w-100 mt-2" onclick="showTeamCreationModal()">Create Team</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card match-card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <span class="badge bg-warning">BASKETBALL</span>
+                                    <small class="text-muted">Starts in 1d 2h</small>
+                                </div>
+                                <h5 class="card-title">LAL vs GSW</h5>
+                                <p class="card-text">NBA • Staples Center</p>
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h6>Prize Pool</h6>
+                                        <p class="h5 text-success">₹15,000</p>
+                                    </div>
+                                    <div>
+                                        <h6>Entry</h6>
+                                        <p class="h5">₹15</p>
+                                    </div>
+                                </div>
+                                <button class="btn btn-primary w-100 mt-2" onclick="showTeamCreationModal()">Create Team</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Wallet Section -->
+        <div class="row mb-5" id="wallet">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h3 class="mb-0"><i class="fas fa-wallet"></i> Virtual Wallet</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="wallet-balance mb-4">
+                                    <h4>Current Balance</h4>
+                                    <h1 id="walletBalance">₹500</h1>
+                                    <p>Available to use in contests</p>
+                                </div>
+                                <div class="d-grid gap-2">
+                                    <button class="btn btn-success btn-lg" data-bs-toggle="modal" data-bs-target="#addMoneyModal">
+                                        <i class="fas fa-plus-circle"></i> Add Money
+                                    </button>
+                                    <button class="btn btn-warning btn-lg" data-bs-toggle="modal" data-bs-target="#withdrawModal">
+                                        <i class="fas fa-money-bill-wave"></i> Withdraw
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <h4>Recent Transactions</h4>
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Date</th>
+                                                <th>Description</th>
+                                                <th>Amount</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="transactionTable">
+                                            <!-- Transactions will be loaded here -->
+                                            <tr>
+                                                <td>15 Jun 2023</td>
+                                                <td>Contest Winnings</td>
+                                                <td class="text-success">+₹250</td>
+                                                <td><span class="badge bg-success">Completed</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td>14 Jun 2023</td>
+                                                <td>Contest Entry</td>
+                                                <td class="text-danger">-₹39</td>
+                                                <td><span class="badge bg-success">Completed</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td>13 Jun 2023</td>
+                                                <td>Added via UPI</td>
+                                                <td class="text-success">+₹500</td>
+                                                <td><span class="badge bg-success">Completed</span></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KYC Section -->
+        <div class="row mb-5" id="kyc">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h3 class="mb-0"><i class="fas fa-id-card"></i> KYC Verification</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <p>Complete your KYC verification to enable withdrawals and increase your account limits.</p>
+                                <div class="progress mb-4" style="height: 20px;">
+                                    <div class="progress-bar bg-success" role="progressbar" style="width: 100%;" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">100% Complete</div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <div class="card">
+                                            <div class="card-body">
+                                                <h5><i class="fas fa-user-check text-success"></i> Identity Proof</h5>
+                                                <p class="text-success">Verified</p>
+                                                <small>Aadhar Card uploaded</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <div class="card">
+                                            <div class="card-body">
+                                                <h5><i class="fas fa-home text-success"></i> Address Proof</h5>
+                                                <p class="text-success">Verified</p>
+                                                <small>Utility Bill uploaded</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-shield-alt fa-3x text-success mb-3"></i>
+                                        <h4>KYC Verified</h4>
+                                        <p>Your account is fully verified</p>
+                                        <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#kycModal">Update Documents</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel (Hidden by default) -->
+    <div class="container-fluid d-none" id="adminPanel">
+        <div class="row">
+            <div class="col-md-2 admin-panel">
+                <div class="admin-sidebar">
+                    <h3 class="text-center mb-4"><i class="fas fa-lock"></i> Admin</h3>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link text-light active" href="#" data-section="adminDashboard">
+                                <i class="fas fa-tachometer-alt"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-light" href="#" data-section="adminUsers">
+                                <i class="fas fa-users"></i> Users
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-light" href="#" data-section="adminMatches">
+                                <i class="fas fa-baseball-ball"></i> Matches
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-light" href="#" data-section="adminTransactions">
+                                <i class="fas fa-exchange-alt"></i> Transactions
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-light" href="#" data-section="adminKYC">
+                                <i class="fas fa-id-card"></i> KYC Requests
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-light" href="#" data-section="adminWithdrawals">
+                                <i class="fas fa-money-bill-wave"></i> Withdrawals
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-light" href="#" id="backToUser">
+                                <i class="fas fa-arrow-left"></i> Back to User
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-10 admin-content">
+                <h2 class="mb-4">Admin Dashboard</h2>
+                
+                <!-- Admin Dashboard -->
+                <div id="adminDashboard">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="card bg-primary text-white">
+                                <div class="card-body">
+                                    <h5>Total Users</h5>
+                                    <h2>1,248</h2>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-success text-white">
+                                <div class="card-body">
+                                    <h5>Active Contests</h5>
+                                    <h2>42</h2>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-warning text-white">
+                                <div class="card-body">
+                                    <h5>Total Deposits</h5>
+                                    <h2>₹2,45,800</h2>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-danger text-white">
+                                <div class="card-body">
+                                    <h5>Pending KYC</h5>
+                                    <h2>18</h2>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5>Recent Activity</h5>
+                                </div>
+                                <div class="card-body">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Time</th>
+                                                <th>User</th>
+                                                <th>Activity</th>
+                                                <th>Details</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>10:30 AM</td>
+                                                <td>user123</td>
+                                                <td>Contest Joined</td>
+                                                <td>IND vs AUS - ₹39</td>
+                                            </tr>
+                                            <tr>
+                                                <td>09:45 AM</td>
+                                                <td>user456</td>
+                                                <td>Deposit</td>
+                                                <td>₹500 via UPI</td>
+                                            </tr>
+                                            <tr>
+                                                <td>09:15 AM</td>
+                                                <td>user789</td>
+                                                <td>KYC Submitted</td>
+                                                <td>Pending Review</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Admin Users Management -->
+                <div id="adminUsers" class="d-none">
+                    <h3>User Management</h3>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>Balance</th>
+                                    <th>KYC Status</th>
+                                    <th>Joined Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>101</td>
+                                    <td>john_doe</td>
+                                    <td>john@example.com</td>
+                                    <td>₹500</td>
+                                    <td><span class="badge bg-success">Verified</span></td>
+                                    <td>2023-05-15</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-primary">Edit</button>
+                                        <button class="btn btn-sm btn-danger">Block</button>
+                                    </td>
+                                </tr>
+                                <!-- More users would be dynamically loaded -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Other admin sections would be similar -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h4><i class="fas fa-trophy"></i> Dream11 Clone</h4>
+                    <p>A fantasy sports platform where you can create teams, join contests and win real money.</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-light">How to Play</a></li>
+                        <li><a href="#" class="text-light">Fair Play Policy</a></li>
+                        <li><a href="#" class="text-light">Terms & Conditions</a></li>
+                        <li><a href="#" class="text-light">Privacy Policy</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Contact Us</h5>
+                    <p><i class="fas fa-envelope"></i> support@dream11clone.com</p>
+                    <p><i class="fas fa-phone"></i> +91 9876543210</p>
+                    <div class="mt-3">
+                        <a href="#" class="text-light me-3"><i class="fab fa-facebook fa-2x"></i></a>
+                        <a href="#" class="text-light me-3"><i class="fab fa-twitter fa-2x"></i></a>
+                        <a href="#" class="text-light"><i class="fab fa-instagram fa-2x"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr class="bg-light">
+            <div class="text-center">
+                <p>&copy; 2023 Dream11 Clone. All rights reserved.</p>
+                <p class="small">This platform is for demonstration purposes only.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modals -->
+    
+    <!-- Add Money Modal -->
+    <div class="modal fade" id="addMoneyModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Money to Wallet</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Amount (₹)</label>
+                        <input type="number" class="form-control" id="addAmount" min="100" max="10000" value="500">
+                        <small class="text-muted">Min: ₹100, Max: ₹10,000</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Payment Method</label>
+                        <div class="list-group">
+                            <label class="list-group-item">
+                                <input class="form-check-input me-1" type="radio" name="paymentMethod" value="upi" checked>
+                                UPI
+                            </label>
+                            <label class="list-group-item">
+                                <input class="form-check-input me-1" type="radio" name="paymentMethod" value="card">
+                                Credit/Debit Card
+                            </label>
+                            <label class="list-group-item">
+                                <input class="form-check-input me-1" type="radio" name="paymentMethod" value="netbanking">
+                                Net Banking
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-success" onclick="addMoney()">Add Money</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Withdraw Modal -->
+    <div class="modal fade" id="withdrawModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Withdraw Money</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> Minimum withdrawal amount is ₹100. KYC verification is required for withdrawals.
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Amount (₹)</label>
+                        <input type="number" class="form-control" id="withdrawAmount" min="100" max="5000" value="100">
+                        <small class="text-muted">Available balance: <span id="availableBalance">₹500</span></small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Bank Account</label>
+                        <select class="form-control" id="bankAccount">
+                            <option value="1">ICICI Bank ****1234</option>
+                            <option value="2">HDFC Bank ****5678</option>
+                        </select>
+                        <a href="#" class="small" data-bs-dismiss="modal" data-bs-toggle="modal" data-bs-target="#addAccountModal">Add new account</a>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-warning" onclick="withdrawMoney()">Withdraw</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Team Modal -->
+    <div class="modal fade" id="createTeamModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Create Fantasy Team - IND vs AUS</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i> Select 11 players (1-4 WK, 3-6 BAT, 1-6 BWL, 1-6 ALL) within 100 credits
+                            </div>
+                            <div class="mb-3">
+                                <h6>Players</h6>
+                                <div class="row" id="playerSelection">
+                                    <!-- Players will be dynamically loaded -->
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h6>Team Summary</h6>
+                                </div>
+                                <div class="card-body">
+                                    <p>Selected: <span id="selectedCount">0</span>/11</p>
+                                    <p>Credits Used: <span id="creditsUsed">0</span>/100</p>
+                                    <hr>
+                                    <p>WK: <span id="wkCount">0</span> (1-4)</p>
+                                    <p>BAT: <span id="batCount">0</span> (3-6)</p>
+                                    <p>BWL: <span id="bwlCount">0</span> (1-6)</p>
+                                    <p>ALL: <span id="allCount">0</span> (1-6)</p>
+                                    <hr>
+                                    <div class="d-grid">
+                                        <button class="btn btn-primary" id="saveTeamBtn" disabled>Save Team</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Account Modal -->
+    <div class="modal fade" id="addAccountModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Bank Account</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addAccountForm">
+                        <div class="mb-3">
+                            <label class="form-label">Account Holder Name</label>
+                            <input type="text" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Account Number</label>
+                            <input type="text" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">IFSC Code</label>
+                            <input type="text" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Bank Name</label>
+                            <input type="text" class="form-control" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary">Add Account</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- KYC Modal -->
+    <div class="modal fade" id="kycModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">KYC Verification</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <h5>Identity Proof</h5>
+                                    <p>Upload any one: Aadhar, PAN, Passport, Driver's License</p>
+                                    <div class="mb-3">
+                                        <label class="form-label">Select Document</label>
+                                        <select class="form-control">
+                                            <option>Aadhar Card</option>
+                                            <option>PAN Card</option>
+                                            <option>Passport</option>
+                                            <option>Driver's License</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Upload Front</label>
+                                        <input type="file" class="form-control">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Upload Back</label>
+                                        <input type="file" class="form-control">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <h5>Address Proof</h5>
+                                    <p>Upload any one: Aadhar, Utility Bill, Bank Statement</p>
+                                    <div class="mb-3">
+                                        <label class="form-label">Select Document</label>
+                                        <select class="form-control">
+                                            <option>Aadhar Card</option>
+                                            <option>Utility Bill</option>
+                                            <option>Bank Statement</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Upload Document</label>
+                                        <input type="file" class="form-control">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary">Submit for Verification</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Sample player data
+        const players = [
+            { id: 1, name: "Virat Kohli", role: "BAT", team: "IND", credits: 10.5 },
+            { id: 2, name: "Rohit Sharma", role: "BAT", team: "IND", credits: 10.0 },
+            { id: 3, name: "Jasprit Bumrah", role: "BWL", team: "IND", credits: 9.5 },
+            { id: 4, name: "David Warner", role: "BAT", team: "AUS", credits: 10.0 },
+            { id: 5, name: "Steve Smith", role: "BAT", team: "AUS", credits: 9.5 },
+            { id: 6, name: "Pat Cummins", role: "BWL", team: "AUS", credits: 9.0 },
+            { id: 7, name: "MS Dhoni", role: "WK", team: "IND", credits: 9.5 },
+            { id: 8, name: "Glenn Maxwell", role: "ALL", team: "AUS", credits: 9.0 },
+            { id: 9, name: "Hardik Pandya", role: "ALL", team: "IND", credits: 9.0 },
+            { id: 10, name: "Mitchell Starc", role: "BWL", team: "AUS", credits: 8.5 }
+        ];
+
+        let selectedPlayers = [];
+        let userBalance = 500;
+        
+        // Update balance displays
+        function updateBalanceDisplays() {
+            document.getElementById('userBalance').textContent = '₹' + userBalance;
+            document.getElementById('dashboardBalance').textContent = '₹' + userBalance;
+            document.getElementById('walletBalance').textContent = '₹' + userBalance;
+            document.getElementById('availableBalance').textContent = '₹' + userBalance;
+        }
+        
+        // Add money function
+        function addMoney() {
+            const amount = parseInt(document.getElementById('addAmount').value);
+            if (amount < 100 || amount > 10000) {
+                alert('Please enter an amount between ₹100 and ₹10,000');
+                return;
+            }
+            
+            userBalance += amount;
+            updateBalanceDisplays();
+            
+            // Add transaction to table
+            const table = document.getElementById('transactionTable');
+            const newRow = table.insertRow(1);
+            const today = new Date();
+            const dateStr = today.getDate() + ' ' + ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][today.getMonth()] + ' ' + today.getFullYear();
+            
+            newRow.innerHTML = `
+                <td>${dateStr}</td>
+                <td>Added via UPI</td>
+                <td class="text-success">+₹${amount}</td>
+                <td><span class="badge bg-success">Completed</span></td>
+            `;
+            
+            // Close modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('addMoneyModal'));
+            modal.hide();
+            
+            alert(`Successfully added ₹${amount} to your wallet!`);
+        }
+        
+        // Withdraw money function
+        function withdrawMoney() {
+            const amount = parseInt(document.getElementById('withdrawAmount').value);
+            if (amount < 100 || amount > 5000) {
+                alert('Withdrawal amount must be between ₹100 and ₹5,000');
+                return;
+            }
+            
+            if (amount > userBalance) {
+                alert('Insufficient balance');
+                return;
+            }
+            
+            userBalance -= amount;
+            updateBalanceDisplays();
+            
+            // Add transaction to table
+            const table = document.getElementById('transactionTable');
+            const newRow = table.insertRow(1);
+            const today = new Date();
+            const dateStr = today.getDate() + ' ' + ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][today.getMonth()] + ' ' + today.getFullYear();
+            
+            newRow.innerHTML = `
+                <td>${dateStr}</td>
+                <td>Withdrawal to Bank</td>
+                <td class="text-danger">-₹${amount}</td>
+                <td><span class="badge bg-warning">Pending</span></td>
+            `;
+            
+            // Close modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('withdrawModal'));
+            modal.hide();
+            
+            alert(`Withdrawal request of ₹${amount} submitted. It will be processed within 24 hours.`);
+        }
+        
+        // Show team creation modal
+        function showTeamCreationModal() {
+            // Populate players
+            const playerContainer = document.getElementById('playerSelection');
+            playerContainer.innerHTML = '';
+            
+            players.forEach(player => {
+                const playerDiv = document.createElement('div');
+                playerDiv.className = 'col-6 col-md-4 mb-3';
+                playerDiv.innerHTML = `
+                    <div class="player-card" onclick="togglePlayer(${player.id})" id="player-${player.id}">
+                        <h6>${player.name}</h6>
+                        <small>${player.role} • ${player.team}</small>
+                        <div class="mt-2">
+                            <span class="badge bg-secondary">${player.credits} Cr</span>
+                        </div>
+                    </div>
+                `;
+                playerContainer.appendChild(playerDiv);
+            });
+            
+            // Show modal
+            const modal = new bootstrap.Modal(document.getElementById('createTeamModal'));
+            modal.show();
+        }
+        
+        // Toggle player selection
+        function togglePlayer(playerId) {
+            const player = players.find(p => p.id === playerId);
+            const playerCard = document.getElementById(`player-${playerId}`);
+            const index = selectedPlayers.indexOf(playerId);
+            
+            if (index === -1) {
+                // Check if we can add more players
+                if (selectedPlayers.length >= 11) {
+                    alert('You can only select 11 players');
+                    return;
+                }
+                
+                // Check credit limit
+                const currentCredits = selectedPlayers.reduce((total, id) => {
+                    const p = players.find(pl => pl.id === id);
+                    return total + p.credits;
+                }, 0);
+                
+                if (currentCredits + player.credits > 100) {
+                    alert('Credit limit exceeded!');
+                    return;
+                }
+                
+                selectedPlayers.push(playerId);
+                playerCard.classList.add('selected');
+            } else {
+                selectedPlayers.splice(index, 1);
+                playerCard.classList.remove('selected');
+            }
+            
+            updateTeamSummary();
+        }
+        
+        // Update team summary
+        function updateTeamSummary() {
+            const wkCount = selectedPlayers.filter(id => {
+                const player = players.find(p => p.id === id);
+                return player.role === 'WK';
+            }).length;
+            
+            const batCount = selectedPlayers.filter(id => {
+                const player = players.find(p => p.id === id);
+                return player.role === 'BAT';
+            }).length;
+            
+            const bwlCount = selectedPlayers.filter(id => {
+                const player = players.find(p => p.id === id);
+                return player.role === 'BWL';
+            }).length;
+            
+            const allCount = selectedPlayers.filter(id => {
+                const player = players.find(p => p.id === id);
+                return player.role === 'ALL';
+            }).length;
+            
+            const creditsUsed = selectedPlayers.reduce((total, id) => {
+                const player = players.find(p => p.id === id);
+                return total + player.credits;
+            }, 0);
+            
+            document.getElementById('selectedCount').textContent = selectedPlayers.length;
+            document.getElementById('creditsUsed').textContent = creditsUsed.toFixed(1);
+            document.getElementById('wkCount').textContent = wkCount;
+            document.getElementById('batCount').textContent = batCount;
+            document.getElementById('bwlCount').textContent = bwlCount;
+            document.getElementById('allCount').textContent = allCount;
+            
+            // Enable/disable save button based on validation
+            const saveBtn = document.getElementById('saveTeamBtn');
+            if (selectedPlayers.length === 11 && 
+                wkCount >= 1 && wkCount <= 4 &&
+                batCount >= 3 && batCount <= 6 &&
+                bwlCount >= 1 && bwlCount <= 6 &&
+                allCount >= 1 && allCount <= 6) {
+                saveBtn.disabled = false;
+                saveBtn.textContent = 'Save Team';
+            } else {
+                saveBtn.disabled = true;
+                saveBtn.textContent = 'Select 11 Valid Players';
+            }
+        }
+        
+        // Admin panel navigation
+        document.getElementById('adminLink').addEventListener('click', function(e) {
+            e.preventDefault();
+            document.getElementById('mainContent').classList.add('d-none');
+            document.getElementById('adminPanel').classList.remove('d-none');
+        });
+        
+        document.getElementById('backToUser').addEventListener('click', function(e) {
+            e.preventDefault();
+            document.getElementById('mainContent').classList.remove('d-none');
+            document.getElementById('adminPanel').classList.add('d-none');
+        });
+        
+        // Admin section switching
+        document.querySelectorAll('.admin-sidebar a[data-section]').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Update active link
+                document.querySelectorAll('.admin-sidebar a').forEach(a => {
+                    a.classList.remove('active');
+                });
+                this.classList.add('active');
+                
+                // Show selected section
+                const sectionId = this.getAttribute('data-section');
+                document.querySelectorAll('#adminPanel > .col-md-10 > div').forEach(div => {
+                    div.classList.add('d-none');
+                });
+                document.getElementById(sectionId).classList.remove('d-none');
+            });
+        });
+        
+        // Initialize
+        updateBalanceDisplays();
+    </script>
+</body>
+              </html>
